@@ -1,4 +1,4 @@
-module github.com/sallim/gomp
+module github.com/KellerHalm/gomp
 
 go 1.25.1
 

@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sallim/gomp/player"
+	"github.com/KellerHalm/gomp/player"
 )
 
 var errControllerClosed = errors.New("mpv controller is closed")

@@ -6,6 +6,7 @@ The repository is split so you can embed the player in another terminal app now 
 
 ## What is included
 
+- `gomp`: shared playlist and track types for embedding
 - `player`: stable controller interfaces and shared state types
 - `player/mpv`: `mpv` backend using JSON IPC, no `cgo`
 - `tui`: terminal UI wrapper that can be imported into another Go app
@@ -26,10 +27,17 @@ Useful flags:
 
 - `-title "Episode 1"`
 - `-start 90s`
+- `-start-index 3`
 - `-vo gpu`
 - `-vo tct`
 - `-vo kitty`
 - `-mpv-arg=--really-quiet`
+
+Multiple positional arguments are treated as a playlist:
+
+```powershell
+go run ./cmd/gomp "ep1.mkv" "ep2.mkv" "ep3.mkv"
+```
 
 ## Default controls
 
@@ -38,6 +46,7 @@ Useful flags:
 - `up` / `down`: volume up or down by 5%
 - `m`: mute toggle
 - `s`: stop playback
+- `[` / `]`: previous or next playlist item
 - `q`: quit the TUI
 
 ## Library usage
@@ -49,9 +58,10 @@ import (
 	"context"
 	"log"
 
-	"github.com/sallim/gomp/player"
-	"github.com/sallim/gomp/player/mpv"
-	"github.com/sallim/gomp/tui"
+	"github.com/KellerHalm/gomp"
+	"github.com/KellerHalm/gomp/player"
+	"github.com/KellerHalm/gomp/player/mpv"
+	"github.com/KellerHalm/gomp/tui"
 )
 
 func main() {
@@ -65,9 +75,12 @@ func main() {
 
 	err = tui.Run(context.Background(), tui.Options{
 		Player: controller,
-		Media: player.Media{
-			Source: "episode-01.mkv",
-			Title:  "Episode 1",
+		Playlist: gomp.Playlist{
+			Title: "Season 1",
+			Tracks: []gomp.Track{
+				{Location: "episode-01.mkv", Title: "Episode 1"},
+				{Location: "episode-02.mkv", Title: "Episode 2"},
+			},
 		},
 	})
 	if err != nil {
@@ -93,5 +106,6 @@ if err := controller.Load(context.Background(), player.Media{Source: "episode-01
 ## Notes
 
 - The backend is designed to be reused by a future GUI without changing the playback API.
+- The TUI now supports playlists, manual episode switching, and automatic move to the next item on end-of-file.
 - By default `gomp` starts `mpv` with `--no-config` to keep embeds predictable. Pass `UseUserConfig: true` if your project needs the local `mpv.conf`.
 - `mpv` terminal video outputs like `tct` and `kitty` are available, but the current TUI is primarily a controller/status UI. If you want fully inline terminal video composition, that should be the next layer on top of this backend.
