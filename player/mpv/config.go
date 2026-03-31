@@ -20,6 +20,9 @@ type Config struct {
 	ExtraArgs     []string
 	VideoOutput   string
 	AudioOutput   string
+	WindowTitle   string
+	ForceWindow   bool
+	KeepOpen      bool
 	UseUserConfig bool
 	ReadyTimeout  time.Duration
 }
@@ -52,6 +55,15 @@ func (c Config) startupArgs(ipcPath string) []string {
 	}
 	if c.AudioOutput != "" {
 		args = append(args, "--ao="+c.AudioOutput)
+	}
+	if c.WindowTitle != "" {
+		args = append(args, "--title="+c.WindowTitle)
+	}
+	if c.ForceWindow {
+		args = append(args, "--force-window=yes")
+	}
+	if c.KeepOpen {
+		args = append(args, "--keep-open=yes")
 	}
 
 	args = append(args, c.ExtraArgs...)
